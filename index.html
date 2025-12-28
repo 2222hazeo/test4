@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>TODOアプリ</title>
+    <style>
+        /* ここにPlaygroundの「CSS output」の内容を貼る */
+    .done.svelte-n50uah { text-decoration: line-through; color: gray; }
+	li.svelte-n50uah { margin-bottom: 5px; }
+	button.svelte-n50uah { margin-left: 10px; }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+    <script type="module">
+        /* ここにPlaygroundの「JS output」の内容をすべて貼る */
+    import 'svelte/internal/disclose-version';
+import 'svelte/internal/flags/async';
+import * as $ from 'svelte/internal/client';
+
+var root_1 = $.from_html(`<li class="svelte-n50uah"><label><input type="checkbox"/> <span> </span></label> <button class="svelte-n50uah">削除</button></li>`);
+var root = $.from_html(`<input type="text" placeholder="何をする？"/> <button class="svelte-n50uah">追加</button> <p> </p> <ul></ul>`, 1);
+
+export default function App($$anchor) {
+	let inputText = $.state('');
+
+	let todos = $.state($.proxy([
+		{ id: 1, text: 'Svelte 5の基本を学ぶ', done: true },
+		{ id: 2, text: 'オブジェクトの操作を練習する', done: false }
+	]));
+
+	function addTodo() {
+		if ($.get(inputText).trim() === '') return;
+
+		const newTodo = { id: Date.now(), text: $.get(inputText), done: false };
+
+		$.get(todos).push(newTodo);
+		$.set(inputText, '');
+	}
+
+	// ★削除機能：指定されたID以外のものを残す
+	function deleteTodo(id) {
+		$.set(todos, $.get(todos).filter((todo) => todo.id !== id), true);
+	}
+
+	let completedCount = $.derived(() => $.get(todos).reduce((count, todo) => todo.done ? count + 1 : count, 0));
+	var fragment = root();
+	var input = $.first_child(fragment);
+
+	$.remove_input_defaults(input);
+	input.__keydown = (e) => e.key === 'Enter' && addTodo();
+
+	var button = $.sibling(input, 2);
+
+	button.__click = addTodo;
+
+	var p = $.sibling(button, 2);
+	var text = $.child(p);
+
+	$.reset(p);
+
+	var ul = $.sibling(p, 2);
+
+	$.each(ul, 21, () => $.get(todos), $.index, ($$anchor, todo, $$index) => {
+		var li = root_1();
+		var label = $.child(li);
+		var input_1 = $.child(label);
+
+		$.remove_input_defaults(input_1);
+
+		var span = $.sibling(input_1, 2);
+		let classes;
+		var text_1 = $.child(span, true);
+
+		$.reset(span);
+		$.reset(label);
+
+		var button_1 = $.sibling(label, 2);
+
+		button_1.__click = () => deleteTodo($.get(todo).id);
+		$.reset(li);
+
+		$.template_effect(() => {
+			classes = $.set_class(span, 1, 'svelte-n50uah', null, classes, { done: $.get(todo).done });
+			$.set_text(text_1, $.get(todo).text);
+		});
+
+		$.bind_checked(input_1, () => $.get(todo).done, ($$value) => ($.get(todo).done = $$value));
+		$.append($$anchor, li);
+	});
+
+	$.reset(ul);
+	$.template_effect(() => $.set_text(text, `完了済み: ${$.get(completedCount) ?? ''} / ${$.get(todos).length ?? ''}`));
+	$.bind_value(input, () => $.get(inputText), ($$value) => $.set(inputText, $$value));
+	$.append($$anchor, fragment);
+}
+
+$.delegate(['keydown', 'click']);
+    </script>
+</body>
+</html>
